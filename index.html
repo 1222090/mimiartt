@@ -1,0 +1,740 @@
+<!DOCTYPE html> 
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>mimiarc - Tienda</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
+
+    body {
+      background: #ffe6f0;
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 20px;
+      color: #4a2c4a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 3rem;
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 1.3rem;
+      margin-bottom: 30px;
+      color: #b36b91;
+      font-weight: 500;
+    }
+
+    button {
+      background: #e168a3;
+      border: none;
+      border-radius: 25px;
+      color: white;
+      font-weight: 600;
+      padding: 10px 20px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      margin: 10px 0;
+    }
+    button:hover {
+      background: #b94c77;
+    }
+
+    input, select {
+      padding: 8px 10px;
+      border-radius: 15px;
+      border: 1px solid #e4a4c1;
+      margin: 5px 0 15px;
+      width: 100%;
+      max-width: 300px;
+      font-weight: 500;
+    }
+
+    /* Contenedores */
+    .container {
+      max-width: 900px;
+      width: 100%;
+      background: white;
+      border-radius: 25px;
+      padding: 25px;
+      box-shadow: 0 8px 20px rgba(179,107,145,0.3);
+      margin-bottom: 30px;
+    }
+
+    /* Login */
+    #login, #admin, #cliente {
+      display: none;
+    }
+
+    /* Productos admin */
+    .product-admin {
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f4c1da;
+    }
+
+    /* Productos cliente */
+    #productos-cliente {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 20px;
+    }
+
+    .product {
+      background: #fff0f6;
+      border-radius: 25px;
+      padding: 15px;
+      box-shadow: 0 8px 20px rgba(179,107,145,0.3);
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+
+    .product:hover {
+      transform: scale(1.05);
+      box-shadow: 0 12px 25px rgba(179,107,145,0.5);
+    }
+
+    .product img {
+      max-width: 100%;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      object-fit: cover;
+      height: 150px;
+    }
+
+    .product h3 {
+      margin: 10px 0 5px;
+      font-weight: 600;
+      color: #7e3f59;
+    }
+
+    .product p {
+      margin: 0 0 5px;
+      font-weight: 500;
+      color: #a05a83;
+    }
+
+    .product small {
+      color: #c18aa5;
+      font-weight: 400;
+    }
+
+    .product button {
+      margin-top: 10px;
+      padding: 8px 16px;
+      border: none;
+      background: #e168a3;
+      color: white;
+      font-weight: 600;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .product button:hover {
+      background: #b94c77;
+    }
+
+    /* Carrito */
+    .carrito-container {
+      background: white;
+      border-radius: 25px;
+      box-shadow: 0 8px 20px rgba(179,107,145,0.3);
+      padding: 25px;
+      margin-top: 30px;
+    }
+
+    .carrito-container h2 {
+      margin-top: 0;
+      color: #7e3f59;
+    }
+
+    #carrito-list div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f4c1da;
+      padding-bottom: 8px;
+    }
+
+    #carrito-list div span {
+      flex: 1;
+      color: #a05a83;
+      font-weight: 500;
+    }
+
+    #carrito-list div input {
+      width: 50px;
+      border-radius: 15px;
+      border: 1px solid #e4a4c1;
+      text-align: center;
+      margin: 0 10px;
+      padding: 5px 0;
+      font-weight: 600;
+      color: #7e3f59;
+    }
+
+    #carrito-list div button {
+      background: #e168a3;
+      border: none;
+      border-radius: 15px;
+      color: white;
+      cursor: pointer;
+      padding: 5px 12px;
+      font-weight: 600;
+      transition: background 0.3s ease;
+    }
+
+    #carrito-list div button:hover {
+      background: #b94c77;
+    }
+
+    #total {
+      font-weight: 700;
+      font-size: 1.2rem;
+      text-align: right;
+      color: #7e3f59;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="login" class="container">
+    <h1>mimiarc 🌸</h1>
+    <p class="subtitle">Iniciar Sesión</p>
+    <input type="email" id="email" placeholder="Correo electrónico" />
+    <input type="password" id="password" placeholder="Contraseña" />
+    <button id="btn-login">Iniciar sesión</button>
+    <button id="btn-crear">Crear cuenta</button>
+    <p id="login-message"></p>
+  </div>
+
+  <div id="admin" class="container">
+    <h1>Panel Admin</h1>
+    <p>Agregar Producto</p>
+    <input id="name" placeholder="Nombre del producto" />
+    <input id="price" type="number" placeholder="Precio" />
+    <input id="img" placeholder="URL de la imagen" />
+    <input id="category" placeholder="Categoría" />
+    <button id="btn-agregar">Agregar producto</button>
+    <button id="btn-logout-admin">Cerrar sesión</button>
+
+    <h2>Productos existentes</h2>
+    <div id="list"></div>
+  </div>
+
+  <div id="cliente" class="container">
+    <h1>mimiarc 🌸</h1>
+    <p class="subtitle">Tienda</p>
+    <div id="productos-cliente"></div>
+
+    <div class="carrito-container">
+      <h2>Carrito</h2>
+      <div id="carrito-list"></div>
+      <p id="total">Total: $0</p>
+      <button id="enviar-whatsapp">Enviar pedido por WhatsApp</button>
+      <button id="btn-logout-cliente">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      query,
+      where
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    // Config Firebase (tú config)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDVDscJU6gfanROzJTLxNarid9T1Rwir1M",
+      authDomain: "mimiarc-bfd0d.firebaseapp.com",
+      projectId: "mimiarc-bfd0d",
+      storageBucket: "mimiarc-bfd0d.firebasestorage.app",
+      messagingSenderId: "203170230100",
+      appId: "1:203170230100:web:a2090dabb63173d8b6a2c1",
+      measurementId: "G-KY67TCXHVC"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    // Elementos UI
+    const loginDiv = document.getElementById("login");
+    const adminDiv = document.getElementById("admin");
+    const clienteDiv = document.getElementById("cliente");
+
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const btnLogin = document.getElementById("btn-login");
+    const btnCrear = document.getElementById("btn-crear");
+    const loginMessage = document.getElementById("login-message");
+
+    const btnAgregar = document.getElementById("btn-agregar");
+    const nameInput = document.getElementById("name");
+    const priceInput = document.getElementById("price");
+    const imgInput = document.getElementById("img");
+    const categoryInput = document.getElementById("category");
+    const listDiv = document.getElementById("list");
+    const btnLogoutAdmin = document.getElementById("btn-logout-admin");
+
+    const productosClienteContainer = document.getElementById("productos-cliente");
+    const carritoList = document.getElementById("carrito-list");
+    const totalDisplay = document.getElementById("total");
+    const enviarWhatsappBtn = document.getElementById("enviar-whatsapp");
+    const btnLogoutCliente = document.getElementById("btn-logout-cliente");
+
+    // Variables
+    let productos = [];
+    let carrito = {};
+
+    // ---- FUNCIONES LOGIN ----
+
+    btnCrear.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value.trim();
+
+      if (!email || !password) {
+        loginMessage.innerText = "Completa email y contraseña";
+        return;
+      }
+
+      // Evitamos crear usuario 'admin'
+      if (email.toLowerCase() === "admin@mimiarc.com") {
+        loginMessage.innerText = "No puedes crear usuario admin.";
+        return;
+      }
+
+      try {
+        await createUserWithEmailAndPassword(auth, email, password);
+        loginMessage.innerText = "Cuenta creada, ya puedes iniciar sesión.";
+      } catch (e) {
+        loginMessage.innerText = "Error: " + e.message;
+      }
+    });
+
+    btnLogin.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value.trim();
+
+      if (!email || !password) {
+        loginMessage.innerText = "Completa email y contraseña";
+        return;
+      }
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        loginMessage.innerText = "";
+      } catch (e) {
+        loginMessage.innerText = "Error: " + e.message;
+      }
+    });
+
+    // Detectar estado usuario
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        if (user.email === "admin@mimiarc.com") {
+          // Mostrar admin
+          loginDiv.style.display = "none";
+          clienteDiv.style.display = "none";
+          adminDiv.style.display = "block";
+          cargarProductosAdmin();
+        } else {
+          // Mostrar cliente
+          loginDiv.style.display = "none";
+          adminDiv.style.display = "none";
+          clienteDiv.style.display = "block";
+          cargarProductosCliente();
+        }
+      } else {
+        // Mostrar login
+        loginDiv.style.display = "block";
+        adminDiv.style.display = "none";
+        clienteDiv.style.display = "none";
+      }
+    });
+
+    // ---- FUNCIONES ADMIN ----
+
+    btnAgregar.addEventListener("click", async () => {
+      const name = nameInput.value.trim();
+      const price = priceInput.value.trim();
+      const img = imgInput.value.trim();
+      const category = categoryInput.value.trim();
+
+      if (!name || !price || !img || !category) {
+        alert("Completa todos los campos");
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "productos"), {
+          name,
+          price: Number(price),
+          img,
+          category
+        });
+        alert("Producto agregado 💖");
+        nameInput.value = "";
+        priceInput.value = "";
+        imgInput.value = "";
+        categoryInput.value = "";
+        cargarProductosAdmin();
+      } catch (e) {
+        alert("Error al agregar: " + e.message);
+      }
+    });
+
+    async function cargarProductosAdmin() {
+      try {
+        const snapshot = await getDocs(collection(db, "productos"));
+        productos = [];
+        listDiv.innerHTML = "";
+        snapshot.forEach(doc => {
+          const p = doc.data();
+          productos.push({ id: doc.id, ...p });
+          listDiv.innerHTML += `
+            <div class="product-admin">
+              <b>${p.name}</b> - $${p.price} - <i>${p.category}</i>
+            </div>
+          `;
+        });
+      } catch (e) {
+        listDiv.innerHTML = "Error cargando productos: " + e.message;
+      }
+    }
+
+    btnLogoutAdmin.addEventListener("click", () => {
+      signOut(auth);
+    });
+
+    // ---- FUNCIONES CLIENTE ----
+
+    async function cargarProductosCliente() {
+      try {
+        const snapshot = await getDocs(collection(db, "productos"));
+        productos = [];
+        productosClienteContainer.innerHTML = "";
+        snapshot.forEach(doc => {
+          const p = doc.data();
+          productos.push({ id: doc.id, ...p });
+          productosClienteContainer.innerHTML += `
+            <div class="product">
+              <img src="${p.img}" alt="${p.name}" />
+              <h3>${p.name}</h3>
+              <p>$${p.price}</p>
+              <small>${p.category}</small>
+              <button onclick="agregarAlCarrito('${doc.id}')">Agregar al carrito</button>
+            </div>
+          `;
+        });
+      } catch (e) {
+        productosClienteContainer.innerHTML = "Error cargando productos: " + e.message;
+      }
+    }
+
+    function agregarAlCarrito(id) {
+      if (carrito[id]) carrito[id]++;
+      else carrito[id] = 1;
+      actualizarCarrito();
+    }
+
+    function actualizarCarrito() {
+      carritoList.innerHTML = "";
+      let total = 0;
+
+      for (const id in carrito) {
+        const cantidad = carrito[id];
+        const producto = productos.find(p => p.id === id);
+        if (!producto) continue;
+
+        const subtotal = cantidad * producto.price;
+        total += subtotal;
+
+        carritoList.innerHTML += `
+          <div>
+            <span>${producto.name} ($${producto.price})</span>
+            <input type="number" min="1" value="${cantidad}" onchange="cambiarCantidad('${id}', this.value)" />
+            <span>Subtotal: $${subtotal}</span>
+            <button onclick="eliminarDelCarrito('${id}')">X</button>
+          </div>
+        `;
+      }
+
+      totalDisplay.innerText = `Total: $${total}`;
+    }
+
+    function cambiarCantidad(id, cantidad) {
+      const cant = Number(cantidad);
+      if (cant <= 0) eliminarDelCarrito(id);
+      else carrito[id] = cant;
+      actualizarCarrito();
+    }
+
+    function eliminarDelCarrito(id) {
+      delete carrito[id];
+      actualizarCarrito();
+    }
+
+    function enviarPedidoWhatsapp() {
+      if (Object.keys(carrito).length === 0) {
+        alert("El carrito está vacío");
+        return;
+      }
+
+      let mensaje = "Hola, quiero hacer el siguiente pedido:%0A";
+
+      let total = 0;
+      for (const id in carrito) {
+        const cantidad = carrito[id];
+        const producto = productos.find(p => p.id === id);
+        if (!producto) continue;
+
+        const subtotal = cantidad * producto.price;
+        total += subtotal;
+
+        mensaje += `- ${producto.name}: ${cantidad} unidad(es) x $${producto.price} = $${subtotal}%0A`;
+      }
+
+      mensaje += `Total: $${total}`;
+
+      const numeroWhatsapp = "56921637749";
+      const urlWhatsapp = `https://wa.me/${numeroWhatsapp}?text=${mensaje}`;
+
+      window.open(urlWhatsapp, "_blank");
+    }
+
+    window.agregarAlCarrito = agregarAlCarrito;
+    window.cambiarCantidad = cambiarCantidad;
+    window.eliminarDelCarrito = eliminarDelCarrito;
+    window.enviarPedidoWhatsapp = enviarPedidoWhatsapp;
+
+    enviarWhatsappBtn.addEventListener("click", enviarPedidoWhatsapp);
+
+    // Logout cliente
+    btnLogoutCliente.addEventListener("click", () => {
+      signOut(auth);
+    });
+  </script>
+  <!-- ================= IA MINI CON VOZ ================= -->
+<style>
+#ia-toggle{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:#e168a3;
+  color:white;
+  border:none;
+  border-radius:50%;
+  width:46px;
+  height:46px;
+  font-size:20px;
+  cursor:pointer;
+  z-index:9999;
+}
+
+#ia-container{
+  position:fixed;
+  bottom:80px;
+  right:20px;
+  width:230px;
+  background:white;
+  border-radius:18px;
+  padding:10px;
+  box-shadow:0 6px 15px rgba(0,0,0,.25);
+  display:none;
+  font-family:'Poppins',sans-serif;
+  z-index:9999;
+}
+
+/* CARITA */
+#ia-face{
+  width:70px;
+  height:70px;
+  margin:auto;
+  background:radial-gradient(circle at top,#fff7fa,#f3b7c8);
+  border-radius:50%;
+  position:relative;
+}
+
+.eye{
+  width:12px;
+  height:12px;
+  background:white;
+  border-radius:50%;
+  position:absolute;
+  top:24px;
+}
+.eye.left{left:20px;}
+.eye.right{right:20px;}
+
+.pupil{
+  width:6px;
+  height:6px;
+  background:#5a2c2c;
+  border-radius:50%;
+  position:absolute;
+  top:3px;
+  left:3px;
+}
+
+.smile{
+  width:28px;
+  height:12px;
+  border-bottom:3px solid #b85c7a;
+  border-radius:0 0 30px 30px;
+  position:absolute;
+  bottom:18px;
+  left:21px;
+}
+
+/* CHAT */
+#ia-messages{
+  max-height:130px;
+  overflow-y:auto;
+  font-size:.78rem;
+  margin:6px 0;
+}
+
+#ia-input{
+  width:100%;
+  border-radius:12px;
+  border:1px solid #e4a4c1;
+  padding:5px;
+  font-size:.78rem;
+}
+
+#ia-send{
+  width:100%;
+  background:#e168a3;
+  border:none;
+  border-radius:14px;
+  color:white;
+  font-weight:600;
+  padding:5px;
+  margin-top:4px;
+  cursor:pointer;
+}
+</style>
+
+<button id="ia-toggle">💬</button>
+
+<div id="ia-container">
+  <div id="ia-face">
+    <div class="eye left"><div class="pupil"></div></div>
+    <div class="eye right"><div class="pupil"></div></div>
+    <div class="smile"></div>
+  </div>
+
+  <div id="ia-messages">
+    <div><b>Mimi:</b> Hola 💕 Te ayudo con precios y pedidos al por mayor 😊</div>
+  </div>
+
+  <input id="ia-input" placeholder="Escribe tu pregunta…" />
+  <button id="ia-send">Enviar</button>
+</div>
+
+<script>
+(() => {
+  const toggle = document.getElementById("ia-toggle");
+  const box = document.getElementById("ia-container");
+  const input = document.getElementById("ia-input");
+  const send = document.getElementById("ia-send");
+  const msgs = document.getElementById("ia-messages");
+
+  const whatsappNumber = "56921637749";
+
+  toggle.onclick = () => {
+    box.style.display = box.style.display === "block" ? "none" : "block";
+  };
+
+  function hablar(texto){
+    if(!window.speechSynthesis) return;
+    const voz = new SpeechSynthesisUtterance(texto);
+    voz.lang = "es-CL";
+    voz.pitch = 1.3;
+    voz.rate = 0.95;
+    speechSynthesis.speak(voz);
+  }
+
+  function irAWhatsapp(){
+    const texto = encodeURIComponent(
+      "Hola 😊 Tengo una consulta sobre productos al por mayor."
+    );
+    window.open(`https://wa.me/${whatsappNumber}?text=${texto}`, "_blank");
+  }
+
+  function responder(texto){
+    const q = texto.toLowerCase();
+    let r = "";
+    let desconocido = false;
+
+    if(q.includes("precio") || q.includes("valor")){
+      r =
+      "✨ Precios al por mayor (mínimo 100 unidades):\n" +
+      "Topper grande: 1.500 pesos\n" +
+      "Cupcake: 850 pesos\n" +
+      "Mariposa glitter: 1.190 pesos\n" +
+      "Set aniversario: 1.590 pesos\n" +
+      "Set feliz cumpleaños: 1.590 pesos\n" +
+      "Set matrimonio: 1.590 pesos\n" +
+      "Set flores: 1.590 pesos";
+    }
+    else if(q.includes("topper")){
+      r="🎀 Topper grande: 1.500 pesos\nMínimo 100 unidades.";
+    }
+    else if(q.includes("cupcake")){
+      r="🧁 Cupcake: 850 pesos\nMínimo 100 unidades.";
+    }
+    else if(q.includes("pago")){
+      r="💳 Método de pago: transferencia bancaria.";
+    }
+    else if(q.includes("entrega") || q.includes("envio")){
+      r="📦 El tiempo de entrega se coordina con el vendedor.";
+    }
+    else{
+      r="Esa consulta la ve una persona 💕 Te envío a WhatsApp 😊";
+      desconocido = true;
+    }
+
+    msgs.innerHTML += `<div><b>Tú:</b> ${texto}</div>`;
+    msgs.innerHTML += `<div><b>Mimi:</b> ${r.replace(/\n/g,"<br>")}</div>`;
+    msgs.scrollTop = msgs.scrollHeight;
+    input.value="";
+    hablar(r);
+
+    if(desconocido){
+      setTimeout(irAWhatsapp,1200);
+    }
+  }
+
+  send.onclick = () => {
+    if(!input.value) return;
+    responder(input.value);
+  };
+})();
+</script>
+<!-- =============== FIN IA MINI =============== -->
+</body>
+</html>
